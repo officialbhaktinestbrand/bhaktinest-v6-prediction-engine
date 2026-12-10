@@ -1,0 +1,12 @@
+# V6.1 backend deployment
+
+This is a deployment wrapper around the original terminal conditional CatBoost model, not a new model or a modification to the live Hub.
+
+1. Create a private Git repository; upload the extracted files at the root. Never upload historical Nimbus/Shopify CSVs or credentials.
+2. In Render create a Web Service from this private repository. Runtime: Docker. Dockerfile: ./Dockerfile. Choose a service size with sufficient memory, test and monitor. Set health check path to /health. Add V6_API_TOKEN as a long random secret in environment settings. The Dockerfile binds to PORT automatically. Alternatively use native Python with build `pip install -r requirements.txt` and start `uvicorn api:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log`.
+3. Confirm HTTPS /health returns {"status":"ok"}. /v6/manifest and /v6/predict require Authorization: Bearer <token>. The service has a public network endpoint protected by a token; restrict network access where supported. Disable request body logging; do not send names, phone, emails or raw addresses.
+4. In the existing Hub's trusted server runtime configure V6_API_BASE_URL (actual HTTPS service URL, no route suffix) and V6_API_TOKEN (same secret). Use a server-side route calling dashboard-adapter.mjs predictBatch. Never embed token in frontend, browser-visible env, or client bundle. If the site has no trusted backend or outbound HTTPS support, do not integrate directly; use an authenticated separate backend/proxy or local CSV scoring.
+5. Build order-time features as engine.py/from_raw, preserving PIN as string, IST weekday Monday=0, and the 14 exact manifest fields. Send only pseudonymous order_key and derived features. A batch can contain at most 5000 unique orders (start with smaller batches e.g. 500). Cache probabilities by model version and source features. Test with synthetic then actual authorized data. Show missing scores explicitly, never silently substitute a constant.
+6. Display separate shadow terminal conditional probability and existing Hub KPI. Do not compare errors without common cohort and target. Historical backtests need frozen pre-cohort models, not the final fitted binary. Keep legacy formula for budget decisions until independent validation. V6.2+ not included.
+
+Local test: install requirements + httpx then `python smoke_test.py`. The smoke test uses only synthetic data. Docker build/deployment and live Hub integration require actual access and are not verified by the local smoke test.

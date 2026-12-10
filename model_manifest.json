@@ -1,0 +1,65 @@
+{
+  "version": "V6.1-terminal-prototype-2026-12-10",
+  "trained_as_of_ist": "2026-12-10T12:00:00+05:30",
+  "training_orders": 59284,
+  "target": "Delivered versus dated terminal RTO, conditional on eligible resolved outcomes; excludes cancellation, unresolved and non-RTO loss/damage",
+  "min_training_cohort_age_days": 21,
+  "features": [
+    "payment_mode",
+    "state",
+    "city",
+    "pincode",
+    "pin_prefix",
+    "address_band",
+    "weekday",
+    "address_words",
+    "landmark_words",
+    "combined_address_words",
+    "landmark_present",
+    "address_has_digit",
+    "total_order_amount_inr",
+    "discount_inr"
+  ],
+  "tests": [
+    {
+      "start": "2026-09-01",
+      "end_exclusive": "2026-10-01",
+      "train_orders": 23353,
+      "test_orders": 12881,
+      "actual_pct": 55.1821,
+      "predicted_pct": 57.0063,
+      "signed_error_pp": 1.8242,
+      "brier": 0.235294,
+      "auc": 0.625509
+    },
+    {
+      "start": "2026-10-01",
+      "end_exclusive": "2026-11-01",
+      "train_orders": 36196,
+      "test_orders": 8822,
+      "actual_pct": 53.922,
+      "predicted_pct": 55.5001,
+      "signed_error_pp": 1.5781,
+      "brier": 0.233601,
+      "auc": 0.641585
+    },
+    {
+      "start": "2026-11-01",
+      "end_exclusive": "2026-11-20",
+      "train_orders": 48237,
+      "test_orders": 5360,
+      "actual_pct": 51.306,
+      "predicted_pct": 53.1496,
+      "signed_error_pp": 1.8437,
+      "brier": 0.233362,
+      "auc": 0.644856
+    }
+  ],
+  "limitations": [
+    "Nimbus order-time proxy fields may have been edited after purchase; Shopify source not yet reconciled",
+    "Snapshot outcomes can exclude late unresolved cases and distort rates",
+    "November test limited to Nov 1\u201319; historical tests not prospective",
+    "New reproducible simplified prototype; previous reported V6.1 model was not available as a saved artifact; SKU inputs not included",
+    "Not an independently validated six-stage model"
+  ]
+}
